@@ -1,0 +1,166 @@
+/* css/style.css */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-dark: #121212;
+    --bg-panel: #181818;
+    --bg-glass: rgba(30, 30, 30, 0.5);
+    --border-color: rgba(255, 255, 255, 0.1);
+    --text-primary: #E0E0E0;
+    --text-secondary: #A0A0A0;
+    --text-dark: #1F2937;
+    --accent-color: #3b82f6;
+    --accent-hover: #2563eb;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+}
+
+.glass-ui {
+    background: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: var(--border-color);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s, border-color 0.2s;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn.btn-primary {
+    background-color: var(--accent-color);
+    border-color: transparent;
+    color: white;
+}
+
+.btn.btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn:focus-visible, .sidebar-tab:focus-visible, .view-tab:focus-visible, .file-list li:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+}
+
+input:focus-visible, textarea:focus-visible {
+    outline-color: var(--accent-color);
+    border-color: var(--accent-color) !important;
+}
+
+/* Sidebar Tabs */
+.sidebar-tab, .view-tab {
+    flex-grow: 1;
+    text-align: center;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.sidebar-tab:hover, .view-tab:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+}
+
+.sidebar-tab.active, .view-tab.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* File List */
+.file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.file-list li {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.file-list li:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+}
+
+.file-list li.active {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+    #side-menu {
+        position: fixed;
+        left: -85%;
+        top: 0;
+        bottom: 0;
+        z-index: 40;
+        transition: left 0.3s ease-in-out;
+        background: var(--bg-panel);
+        width: 80%;
+        max-width: 320px;
+    }
+
+    #side-menu.open {
+        left: 0;
+    }
+}
+
+/* EasyMDE Toolbar & Editor Fixes */
+.editor-toolbar {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color) !important;
+}
+
+.editor-toolbar a {
+    color: var(--text-secondary) !important;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.editor-toolbar a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary) !important;
+}
+
+.editor-toolbar a.active {
+    background-color: var(--accent-color);
+    color: white !important;
+}
+
+#editor-container .EasyMDEContainer,
+#editor-container .CodeMirror {
+    height: 100%;
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPUB Editor</title>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/easymde/dist/easymde.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-neutral-900 text-neutral-200 font-sans antialiased overflow-hidden">
+
+    <div id="app-container" class="h-screen w-screen">
+        
+        <div id="drop-zone" class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/80 backdrop-blur-sm">
+            <div class="w-full max-w-2xl text-center p-8 border-2 border-dashed border-neutral-700 rounded-2xl">
+                <div class="flex justify-center mb-6">
+                    <i data-lucide="book-down" class="w-16 h-16 text-neutral-500"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-neutral-100">EPUB Editor</h1>
+                <p class="mt-2 text-lg text-neutral-400">Drag and drop an .epub file here to begin editing.</p>
+            </div>
+        </div>
+
+        <div id="main-ui" class="hidden h-full flex flex-col">
+            
+            <header role="banner" class="flex-shrink-0 h-16 flex items-center justify-between px-4 border-b border-neutral-800 glass-ui">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="menu-toggle" class="btn md:hidden -ml-2 p-2" aria-label="Toggle menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <img id="book-cover" src="" alt="Book Cover" class="h-10 w-auto rounded-sm hidden flex-shrink-0">
+                    <div class="flex flex-col min-w-0">
+                        <span id="book-title" class="font-semibold text-neutral-100 truncate"></span>
+                        <span id="current-file-path" class="text-sm text-neutral-500 truncate"></span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="btn" aria-label="Convert to Markdown">
+                        <i data-lucide="chevrons-right" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Convert</span>
+                    </button>
+                    <button class="btn btn-primary" aria-label="Save EPUB">
+                        <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Save EPUB</span>
+                    </button>
+                </div>
+            </header>
+
+            <main role="main" class="flex-grow flex overflow-hidden relative">
+                <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+                <aside id="side-menu" role="complementary" class="w-72 flex-shrink-0 flex flex-col border-r border-neutral-800 glass-ui">
+                    <div class="flex-shrink-0 p-2">
+                        <div id="sidebar-tabs" class="flex gap-1 p-1 bg-neutral-800/50 rounded-lg" role="tablist" aria-label="Content sections">
+                            <button id="tab-html" data-tab="html" class="sidebar-tab active" role="tab" aria-selected="true" aria-controls="panel-html">HTML</button>
+                            <button id="tab-css" data-tab="css" class="sidebar-tab" role="tab" aria-selected="false" aria-controls="panel-css">CSS</button>
+                            <button id="tab-images" data-tab="images" class="sidebar-tab" role="tab" aria-selected="false" aria-controls="panel-images">Images</button>
+                            <button id="tab-metadata" data-tab="metadata" class="sidebar-tab" role="tab" aria-selected="false" aria-controls="panel-metadata">Metadata</button>
+                        </div>
+                    </div>
+                    <div id="sidebar-tab-panels" class="flex-grow overflow-y-auto p-2">
+                        <div data-panel="html" id="panel-html" role="tabpanel" aria-labelledby="tab-html">
+                            <ul id="html-list" class="file-list"></ul>
+                        </div>
+                        <div data-panel="css" id="panel-css" class="hidden" role="tabpanel" aria-labelledby="tab-css">
+                           <ul id="css-list" class="file-list"></ul>
+                        </div>
+                        <div data-panel="images" id="panel-images" class="hidden" role="tabpanel" aria-labelledby="tab-images">
+                             <ul id="images-list" class="file-list space-y-1"></ul>
+                        </div>
+                        <div data-panel="metadata" id="panel-metadata" class="hidden" role="tabpanel" aria-labelledby="tab-metadata">
+                            <div id="metadata-form" class="p-2"></div>
+                        </div>
+                    </div>
+                </aside>
+
+                <section id="editor-area" role="region" aria-label="Editor and Preview" class="flex-grow flex flex-col bg-neutral-950/50">
+                    <div class="flex-shrink-0 p-2 border-b border-neutral-800">
+                        <div id="editor-view-tabs" class="flex gap-1 p-1 bg-neutral-800/50 rounded-lg w-min" role="tablist" aria-label="Editor views">
+                           <button id="tab-editor" data-view="editor" class="view-tab active" role="tab" aria-selected="true" aria-controls="panel-editor">Editor</button>
+                           <button id="tab-preview" data-view="preview" class="view-tab" role="tab" aria-selected="false" aria-controls="panel-preview">Preview</button>
+                        </div>
+                    </div>
+                    <div id="editor-view-panels" class="flex-grow overflow-hidden relative">
+                        <div id="editor-container" data-view-panel="editor" role="tabpanel" aria-labelledby="tab-editor" class="h-full w-full prose prose-invert max-w-none">
+                             <div class="flex items-center justify-center h-full text-neutral-600">Select a file to begin editing</div>
+                        </div>
+                        <div id="preview-container" data-view-panel="preview" class="hidden h-full w-full bg-white" role="tabpanel" aria-labelledby="tab-preview">
+                            <iframe id="preview-frame" class="w-full h-full border-0"></iframe>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@2.3.8/dist/purify.min.js"></script>
+    <script src="https://unpkg.com/easymde/dist/easymde.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
